@@ -1,0 +1,185 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  RESIDENT
+  WATER_OPERATOR
+  TECHNICIAN
+  COUNTY_COORDINATOR
+}
+
+enum WaterPointType {
+  BOREHOLE
+  WATER_KIOSK
+  COMMUNITY_TAP
+  PROTECTED_SPRING
+  WATER_TANK
+  OTHER
+}
+
+enum WaterPointStatus {
+  OPERATIONAL
+  UNDER_MAINTENANCE
+  NON_OPERATIONAL
+}
+
+enum ReportCategory {
+  PUMP_FAILURE
+  PIPE_LEAKAGE
+  NO_WATER
+  ELECTRICAL_FAILURE
+  CONTAMINATION_CONCERN
+  STRUCTURAL_DAMAGE
+  OTHER
+}
+
+enum ReportSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ReportStatus {
+  OPEN
+  ACKNOWLEDGED
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+
+enum AssignmentStatus {
+  ASSIGNED
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  fullName     String
+  email        String   @unique
+  passwordHash String
+  phone        String?
+  role         UserRole @default(RESIDENT)
+  isActive     Boolean  @default(true)
+  communityId  String?
+  community    Community? @relation("CommunityMembers", fields: [communityId], references: [id], onDelete: SetNull)
+  managedWaterPoints WaterPoint[] @relation("WaterPointManager")
+  reports      BreakdownReport[] @relation("ReportAuthor")
+  assignments  MaintenanceAssignment[] @relation("AssignedTechnician")
+  createdAssignments MaintenanceAssignment[] @relation("AssignmentCreator")
+  maintenanceUpdates MaintenanceUpdate[] @relation("UpdateAuthor")
+  qualityTests WaterQualityTest[] @relation("TestAuthor")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([communityId])
+  @@index([role])
+}
+
+model Community {
+  id          String @id @default(uuid())
+  name        String
+  county      String
+  subCounty   String?
+  description String?
+  users       User[] @relation("CommunityMembers")
+  waterPoints WaterPoint[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([name, county])
+  @@index([county])
+}
+
+model WaterPoint {
+  id          String @id @default(uuid())
+  name        String
+  description String?
+  type        WaterPointType
+  status      WaterPointStatus @default(OPERATIONAL)
+  latitude    Decimal? @db.Decimal(9, 6)
+  longitude   Decimal? @db.Decimal(9, 6)
+  locationDescription String?
+  communityId String
+  community   Community @relation(fields: [communityId], references: [id], onDelete: Restrict)
+  managerId   String?
+  manager     User? @relation("WaterPointManager", fields: [managerId], references: [id], onDelete: SetNull)
+  reports     BreakdownReport[]
+  qualityTests WaterQualityTest[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([communityId])
+  @@index([status])
+  @@index([managerId])
+}
+
+model BreakdownReport {
+  id          String @id @default(uuid())
+  title       String
+  description String
+  category    ReportCategory
+  severity    ReportSeverity @default(MEDIUM)
+  status      ReportStatus @default(OPEN)
+  waterPointId String
+  waterPoint   WaterPoint @relation(fields: [waterPointId], references: [id], onDelete: Restrict)
+  reportedById String
+  reportedBy   User @relation("ReportAuthor", fields: [reportedById], references: [id], onDelete: Restrict)
+  assignments MaintenanceAssignment[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([waterPointId])
+  @@index([reportedById])
+  @@index([status])
+  @@index([severity])
+}
+
+model MaintenanceAssignment {
+  id String @id @default(uuid())
+  reportId String
+  report   BreakdownReport @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  technicianId String
+  technician   User @relation("AssignedTechnician", fields: [technicianId], references: [id], onDelete: Restrict)
+  assignedById String
+  assignedBy   User @relation("AssignmentCreator", fields: [assignedById], references: [id], onDelete: Restrict)
+  status AssignmentStatus @default(ASSIGNED)
+  assignedAt DateTime @default(now())
+  completedAt DateTime?
+  updates MaintenanceUpdate[]
+  @@index([reportId])
+  @@index([technicianId, status])
+}
+
+model MaintenanceUpdate {
+  id String @id @default(uuid())
+  assignmentId String
+  assignment   MaintenanceAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  authorId String
+  author   User @relation("UpdateAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  message String
+  status  AssignmentStatus?
+  createdAt DateTime @default(now())
+  @@index([assignmentId])
+  @@index([authorId])
+}
+
+model WaterQualityTest {
+  id String @id @default(uuid())
+  waterPointId String
+  waterPoint   WaterPoint @relation(fields: [waterPointId], references: [id], onDelete: Restrict)
+  testedById String
+  testedBy   User @relation("TestAuthor", fields: [testedById], references: [id], onDelete: Restrict)
+  phLevel       Decimal? @db.Decimal(4, 2)
+  turbidity     Decimal? @db.Decimal(7, 2)
+  eColiDetected Boolean?
+  notes         String?
+  testedAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  @@index([waterPointId, testedAt])
+}
