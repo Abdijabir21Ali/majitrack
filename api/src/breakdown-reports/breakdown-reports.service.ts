@@ -15,7 +15,7 @@ export class BreakdownReportsService {
 
   async findAll(user: any, search?: string, status?: string) {
     const where: any = {};
-    
+
     // Role scope
     if (user.role === 'WATER_OPERATOR') {
       where.waterPoint = { communityId: user.communityId };
@@ -29,10 +29,13 @@ export class BreakdownReportsService {
         { description: { contains: search, mode: 'insensitive' } },
       ];
     }
-    
+
     return this.prisma.breakdownReport.findMany({
       where,
-      include: { waterPoint: true, reportedBy: { select: { fullName: true } } },
+      include: {
+        waterPoint: true,
+        reportedBy: { select: { fullName: true } },
+      },
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -54,17 +57,21 @@ export class BreakdownReportsService {
         assignments: {
           include: {
             technician: { select: { fullName: true } },
-            updates: { orderBy: { createdAt: 'desc' } }
-          }
-        }
-      }
+            updates: { orderBy: { createdAt: 'desc' } },
+          },
+        },
+      },
     });
+
     if (!report) throw new NotFoundException('Report not found');
     return report;
   }
 
   async reject(id: string) {
-    const report = await this.prisma.breakdownReport.findUnique({ where: { id } });
+    const report = await this.prisma.breakdownReport.findUnique({
+      where: { id },
+    });
+
     if (!report) throw new NotFoundException('Report not found');
 
     return this.prisma.breakdownReport.update({
