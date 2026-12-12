@@ -1,17 +1,24 @@
 import { useState, useEffect } from 'react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import RegisterWaterPointModal from '../components/RegisterWaterPointModal';
 
 export default function WaterPointsPage() {
   const [waterPoints, setWaterPoints] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const { user } = useAuth();
 
-  useEffect(() => {
+  const fetchWaterPoints = () => {
+    setLoading(true);
     api.get('/water-points')
       .then((res) => setWaterPoints(res.data))
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    fetchWaterPoints();
   }, []);
 
   const getStatusColor = (status) => {
@@ -28,7 +35,10 @@ export default function WaterPointsPage() {
           <p className="text-gray-500">Monitor and manage community water points.</p>
         </div>
         {(user.role === 'WATER_OPERATOR' || user.role === 'COUNTY_COORDINATOR') && (
-          <button className="bg-teal text-white px-4 py-2 rounded-lg shadow hover:bg-teal-600 transition">
+          <button 
+            onClick={() => setIsModalOpen(true)}
+            className="bg-teal text-white px-4 py-2 rounded-lg shadow hover:bg-teal-600 transition"
+          >
             + Register Water Point
           </button>
         )}
@@ -65,6 +75,12 @@ export default function WaterPointsPage() {
           {waterPoints.length === 0 && <p className="p-6 text-center text-gray-500">No water points registered yet.</p>}
         </div>
       )}
+
+      <RegisterWaterPointModal 
+        isOpen={isModalOpen} 
+        onClose={() => setIsModalOpen(false)} 
+        onSuccess={fetchWaterPoints} 
+      />
     </div>
   );
 }

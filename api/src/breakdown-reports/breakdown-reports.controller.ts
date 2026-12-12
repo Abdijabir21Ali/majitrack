@@ -1,0 +1,25 @@
+import { Controller, Get, Post, Body, UseGuards, Req } from '@nestjs/common';
+import { BreakdownReportsService } from './breakdown-reports.service';
+import { CreateReportDto } from './dto/create-report.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+
+@Controller('reports')
+@UseGuards(JwtAuthGuard)
+export class BreakdownReportsController {
+  constructor(private readonly reportsService: BreakdownReportsService) {}
+
+  @Post()
+  create(@Body() dto: CreateReportDto, @Req() req: any) {
+    return this.reportsService.create(dto, req.user.userId);
+  }
+
+  @Get()
+  findAll() {
+    return this.reportsService.findAll();
+  }
+
+  @Get('my-reports')
+  findMyReports(@Req() req: any) {
+    return this.reportsService.findMyReports(req.user.userId);
+  }
+}

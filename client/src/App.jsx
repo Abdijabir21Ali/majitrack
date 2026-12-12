@@ -3,6 +3,8 @@ import LoginPage from './pages/LoginPage';
 import DashboardLayout from './layouts/DashboardLayout';
 import DashboardOverview from './pages/DashboardOverview';
 import WaterPointsPage from './pages/WaterPointsPage';
+import ReportsPage from './pages/ReportsPage';
+import TechnicianJobsPage from './pages/TechnicianJobsPage';
 
 function App() {
   return (
@@ -12,10 +14,10 @@ function App() {
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="dashboard" element={<DashboardOverview />} />
         <Route path="water-points" element={<WaterPointsPage />} />
-        <Route path="reports" element={<div className="text-gray-500">Reports Module Coming Soon</div>} />
+        <Route path="reports" element={<ReportsPage />} />
+        <Route path="my-jobs" element={<TechnicianJobsPage />} />
       </Route>
     </Routes>
   );
 }
-
 export default App;
