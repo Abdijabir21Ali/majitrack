@@ -17,6 +17,10 @@ export default function DashboardLayout() {
     navLinks.push({ name: 'My Jobs', path: '/my-jobs' });
   }
 
+  if (user.role === 'COUNTY_COORDINATOR') {
+    navLinks.push({ name: 'Communities', path: '/communities' });
+  }
+
   return (
     <div className="flex h-screen bg-background">
       <aside className="w-64 bg-navy text-white flex flex-col shadow-xl z-20">

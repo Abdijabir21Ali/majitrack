@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateReportDto } from './dto/create-report.dto';
 
@@ -13,8 +13,12 @@ export class BreakdownReportsService {
     });
   }
 
-  async findAll() {
+  async findAll(user: any) {
+    // If Operator, only show reports for their community. If Coordinator, show all.
+    const where = user.role === 'WATER_OPERATOR' ? { waterPoint: { communityId: user.communityId } } : {};
+    
     return this.prisma.breakdownReport.findMany({
+      where,
       include: { 
         waterPoint: { include: { community: true } }, 
         reportedBy: { select: { fullName: true, email: true } } 

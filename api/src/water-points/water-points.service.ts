@@ -13,17 +13,14 @@ export class WaterPointsService {
     });
   }
 
-  async findAll() {
+  async findAll(user: any) {
+    // If Operator, only show their community. If Coordinator, show all.
+    const where = user.role === 'WATER_OPERATOR' ? { communityId: user.communityId } : {};
+    
     return this.prisma.waterPoint.findMany({
+      where,
       include: { community: true, manager: { select: { fullName: true } } },
       orderBy: { createdAt: 'desc' },
-    });
-  }
-
-  async findOne(id: string) {
-    return this.prisma.waterPoint.findUnique({
-      where: { id },
-      include: { community: true, reports: true },
     });
   }
 }

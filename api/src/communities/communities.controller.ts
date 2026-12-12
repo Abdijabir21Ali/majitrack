@@ -1,13 +1,24 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, UseGuards } from '@nestjs/common';
+import { CommunitiesService } from './communities.service';
+import { CreateCommunityDto } from './dto/create-community.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { PrismaService } from '../prisma/prisma.service';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/guards/roles.decorator';
+import { UserRole } from '@prisma/client';
 
 @Controller('communities')
 export class CommunitiesController {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly communitiesService: CommunitiesService) {}
+
+  @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.COUNTY_COORDINATOR)
+  create(@Body() dto: CreateCommunityDto) {
+    return this.communitiesService.create(dto);
+  }
 
   @Get()
-  async findAll() {
-    return this.prisma.community.findMany();
+  findAll() {
+    return this.communitiesService.findAll();
   }
 }

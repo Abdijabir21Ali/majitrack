@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, UseGuards, Req } from '@nestjs/common';
 import { WaterPointsService } from './water-points.service';
 import { CreateWaterPointDto } from './dto/create-water-point.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -19,13 +19,7 @@ export class WaterPointsController {
 
   @Get()
   @UseGuards(JwtAuthGuard)
-  findAll() {
-    return this.waterPointsService.findAll();
-  }
-
-  @Get(':id')
-  @UseGuards(JwtAuthGuard)
-  findOne(@Param('id') id: string) {
-    return this.waterPointsService.findOne(id);
+  findAll(@Req() req: any) {
+    return this.waterPointsService.findAll(req.user);
   }
 }

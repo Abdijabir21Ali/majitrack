@@ -14,8 +14,8 @@ export class BreakdownReportsController {
   }
 
   @Get()
-  findAll() {
-    return this.reportsService.findAll();
+  findAll(@Req() req: any) {
+    return this.reportsService.findAll(req.user);
   }
 
   @Get('my-reports')
