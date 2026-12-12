@@ -7,7 +7,6 @@ export class CommunitiesController {
   constructor(private prisma: PrismaService) {}
 
   @Get()
-  @UseGuards(JwtAuthGuard)
   async findAll() {
     return this.prisma.community.findMany();
   }

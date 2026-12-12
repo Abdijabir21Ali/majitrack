@@ -5,8 +5,10 @@ import ReportIssueModal from '../components/ReportIssueModal';
 
 export default function ReportsPage() {
   const [reports, setReports] = useState([]);
+  const [technicians, setTechnicians] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [assigningReport, setAssigningReport] = useState(null);
   const { user } = useAuth();
 
   const fetchReports = () => {
@@ -20,7 +22,22 @@ export default function ReportsPage() {
 
   useEffect(() => {
     fetchReports();
+    if (user.role === 'WATER_OPERATOR' || user.role === 'COUNTY_COORDINATOR') {
+      api.get('/maintenance/technicians')
+        .then(res => setTechnicians(res.data))
+        .catch(console.error);
+    }
   }, [user]);
+
+  const handleAssign = async (reportId, technicianId) => {
+    try {
+      await api.post('/maintenance/assign', { reportId, technicianId });
+      setAssigningReport(null);
+      fetchReports(); // Refresh the list to show 'ASSIGNED'
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to assign technician');
+    }
+  };
 
   const getSeverityColor = (severity) => {
     if (severity === 'CRITICAL') return 'bg-red-600 text-white';
@@ -67,6 +84,9 @@ export default function ReportsPage() {
                 <th className="px-6 py-4 font-semibold text-gray-600">Water Point</th>
                 <th className="px-6 py-4 font-semibold text-gray-600">Severity</th>
                 <th className="px-6 py-4 font-semibold text-gray-600">Status</th>
+                {(user.role === 'WATER_OPERATOR' || user.role === 'COUNTY_COORDINATOR') && (
+                  <th className="px-6 py-4 font-semibold text-gray-600">Action</th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -87,6 +107,35 @@ export default function ReportsPage() {
                       {report.status.replace('_', ' ')}
                     </span>
                   </td>
+                  {(user.role === 'WATER_OPERATOR' || user.role === 'COUNTY_COORDINATOR') && (
+                    <td className="px-6 py-4">
+                      {report.status === 'OPEN' && (
+                        assigningReport === report.id ? (
+                          <div className="flex items-center gap-2">
+                            <select 
+                              onChange={(e) => handleAssign(report.id, e.target.value)}
+                              className="border rounded px-2 py-1 text-sm"
+                              defaultValue=""
+                            >
+                              <option value="" disabled>Select Tech</option>
+                              {technicians.map(t => (
+                                <option key={t.id} value={t.id}>{t.fullName}</option>
+                              ))}
+                            </select>
+                            <button onClick={() => setAssigningReport(null)} className="text-gray-500 text-xs underline">Cancel</button>
+                          </div>
+                        ) : (
+                          <button 
+                            onClick={() => setAssigningReport(report.id)}
+                            className="bg-navy text-white text-xs px-3 py-1 rounded hover:bg-gray-800 transition"
+                          >
+                            Assign
+                          </button>
+                        )
+                      )}
+                      {report.status !== 'OPEN' && <span className="text-xs text-gray-400">-</span>}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
@@ -26,7 +26,6 @@ export default function LoginPage() {
 
   return (
     <div className="flex h-screen bg-white">
-      {/* Left side - Hero */}
       <div className="hidden lg:flex lg:w-1/2 bg-navy flex-col justify-center p-20 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('https://images.unsplash.com/photo-1541887047982-925c20d53ca6')] bg-cover bg-center"></div>
         <div className="relative z-10">
@@ -35,7 +34,6 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Right side - Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8">
         <div className="w-full max-w-md">
           <div className="mb-10">
@@ -48,34 +46,23 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-              <input 
-                type="email" 
-                value={email} 
-                onChange={(e) => setEmail(e.target.value)} 
-                required
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-teal focus:border-teal transition outline-none"
-                placeholder="you@example.com"
-              />
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-teal focus:border-teal transition outline-none" placeholder="you@example.com" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-              <input 
-                type="password" 
-                value={password} 
-                onChange={(e) => setPassword(e.target.value)} 
-                required
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-teal focus:border-teal transition outline-none"
-                placeholder="••••••••"
-              />
+              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-teal focus:border-teal transition outline-none" placeholder="••••••••" />
             </div>
-            <button 
-              type="submit" 
-              disabled={loading}
-              className="w-full bg-teal hover:bg-teal-600 text-white font-bold py-3 rounded-lg transition duration-200 shadow-lg shadow-teal/30 disabled:opacity-70"
-            >
+            <button type="submit" disabled={loading}
+              className="w-full bg-teal hover:bg-teal-600 text-white font-bold py-3 rounded-lg transition duration-200 shadow-lg shadow-teal/30 disabled:opacity-70">
               {loading ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
+
+          <p className="mt-6 text-center text-sm text-gray-600">
+            Don't have an account? <Link to="/register" className="text-teal font-semibold hover:underline">Register here</Link>
+          </p>
           
           <div className="mt-8 text-xs text-gray-400 bg-gray-50 p-4 rounded-lg">
             <p className="font-semibold text-gray-600 mb-1">Demo Accounts (Password: password123)</p>
