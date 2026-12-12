@@ -246,9 +246,9 @@ Add screenshots of the actual deployed application in the sections below.
 | ---------------------------- | ----------------------------------------------------------------- |
 | Authentication               | <img width="942" height="419" alt="Screenshot 2026-12-12 194450" src="https://github.com/user-attachments/assets/024e7ed2-d3f5-414a-9b97-9e1adbd34ca6" />
                   |
-| County Coordinator Dashboard | ` <img width="758" height="412" alt="Screenshot 2026-12-12 195849" src="https://github.com/user-attachments/assets/af7dc73d-cdb2-4d94-b193-2a5dd7ceda86" />
+| County Coordinator Dashboard | <img width="758" height="412" alt="Screenshot 2026-12-12 195849" src="https://github.com/user-attachments/assets/af7dc73d-cdb2-4d94-b193-2a5dd7ceda86" />
 ` |
-| Breakdown Report Timeline    | `<img width="749" height="416" alt="image" src="https://github.com/user-attachments/assets/17fd101f-3b2d-4844-91f3-b1e2af8d19f2" />
+| Breakdown Report Timeline    | <img width="749" height="416" alt="image" src="https://github.com/user-attachments/assets/17fd101f-3b2d-4844-91f3-b1e2af8d19f2" />
 `             |
 
 ---
