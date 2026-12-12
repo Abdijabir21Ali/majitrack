@@ -5,6 +5,7 @@ import DashboardLayout from './layouts/DashboardLayout';
 import DashboardOverview from './pages/DashboardOverview';
 import WaterPointsPage from './pages/WaterPointsPage';
 import ReportsPage from './pages/ReportsPage';
+import ReportDetailPage from './pages/ReportDetailPage';
 import TechnicianJobsPage from './pages/TechnicianJobsPage';
 import CommunitiesPage from './pages/CommunitiesPage';
 
@@ -18,6 +19,7 @@ function App() {
         <Route path="dashboard" element={<DashboardOverview />} />
         <Route path="water-points" element={<WaterPointsPage />} />
         <Route path="reports" element={<ReportsPage />} />
+        <Route path="reports/:id" element={<ReportDetailPage />} />
         <Route path="my-jobs" element={<TechnicianJobsPage />} />
         <Route path="communities" element={<CommunitiesPage />} />
       </Route>

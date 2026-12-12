@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateReportDto } from './dto/create-report.dto';
 
@@ -14,15 +14,10 @@ export class BreakdownReportsService {
   }
 
   async findAll(user: any) {
-    // If Operator, only show reports for their community. If Coordinator, show all.
     const where = user.role === 'WATER_OPERATOR' ? { waterPoint: { communityId: user.communityId } } : {};
-    
     return this.prisma.breakdownReport.findMany({
       where,
-      include: { 
-        waterPoint: { include: { community: true } }, 
-        reportedBy: { select: { fullName: true, email: true } } 
-      },
+      include: { waterPoint: true, reportedBy: { select: { fullName: true } } },
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -33,5 +28,24 @@ export class BreakdownReportsService {
       include: { waterPoint: true },
       orderBy: { createdAt: 'desc' },
     });
+  }
+
+  // NEW: Fetch one report with full assignment history
+  async findOne(id: string) {
+    const report = await this.prisma.breakdownReport.findUnique({
+      where: { id },
+      include: {
+        waterPoint: { include: { community: true } },
+        reportedBy: { select: { fullName: true, email: true } },
+        assignments: {
+          include: {
+            technician: { select: { fullName: true } },
+            updates: { orderBy: { createdAt: 'desc' } }
+          }
+        }
+      }
+    });
+    if (!report) throw new NotFoundException('Report not found');
+    return report;
   }
 }
