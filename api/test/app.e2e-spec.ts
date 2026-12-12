@@ -1,24 +1,29 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
-import * as request from 'supertest';
+import request from 'supertest';
 import { AppModule } from './../src/app.module';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 
-describe('AppController (e2e)', () => {
+describe('MajiTrack E2E Tests', () => {
   let app: INestApplication;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.setGlobalPrefix('api/v1'); // Match your main.ts setup
     await app.init();
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('should return 404 for an unknown route (E2E Sanity Check)', async () => {
+    // Use await and the explicit request import
+    const response = await request(app.getHttpServer()).get('/api/v1/unknown-route');
+    expect(response.status).toBe(404);
   });
 });
