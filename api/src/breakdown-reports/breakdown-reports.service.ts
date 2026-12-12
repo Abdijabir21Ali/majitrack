@@ -13,8 +13,23 @@ export class BreakdownReportsService {
     });
   }
 
-  async findAll(user: any) {
-    const where = user.role === 'WATER_OPERATOR' ? { waterPoint: { communityId: user.communityId } } : {};
+  async findAll(user: any, search?: string, status?: string) {
+    const where: any = {};
+    
+    // Role scope
+    if (user.role === 'WATER_OPERATOR') {
+      where.waterPoint = { communityId: user.communityId };
+    }
+
+    // Filtering
+    if (status) where.status = status;
+    if (search) {
+      where.OR = [
+        { title: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+    
     return this.prisma.breakdownReport.findMany({
       where,
       include: { waterPoint: true, reportedBy: { select: { fullName: true } } },
@@ -30,7 +45,6 @@ export class BreakdownReportsService {
     });
   }
 
-  // NEW: Fetch one report with full assignment history
   async findOne(id: string) {
     const report = await this.prisma.breakdownReport.findUnique({
       where: { id },
@@ -47,5 +61,15 @@ export class BreakdownReportsService {
     });
     if (!report) throw new NotFoundException('Report not found');
     return report;
+  }
+
+  async reject(id: string) {
+    const report = await this.prisma.breakdownReport.findUnique({ where: { id } });
+    if (!report) throw new NotFoundException('Report not found');
+
+    return this.prisma.breakdownReport.update({
+      where: { id },
+      data: { status: 'REJECTED' },
+    });
   }
 }

@@ -5,19 +5,32 @@ import RegisterWaterPointModal from '../components/RegisterWaterPointModal';
 
 export default function WaterPointsPage() {
   const [waterPoints, setWaterPoints] = useState([]);
+  const [filteredPoints, setFilteredPoints] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [search, setSearch] = useState('');
   const { user } = useAuth();
 
   const fetchWaterPoints = () => {
     setLoading(true);
     api.get('/water-points')
-      .then((res) => setWaterPoints(res.data))
+      .then((res) => {
+        setWaterPoints(res.data);
+        setFilteredPoints(res.data);
+      })
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
   };
 
   useEffect(() => { fetchWaterPoints(); }, []);
+
+  useEffect(() => {
+    const filtered = waterPoints.filter(wp => 
+      wp.name.toLowerCase().includes(search.toLowerCase()) || 
+      wp.community.name.toLowerCase().includes(search.toLowerCase())
+    );
+    setFilteredPoints(filtered);
+  }, [search, waterPoints]);
 
   const handleStatusChange = async (id, newStatus) => {
     try {
@@ -31,16 +44,24 @@ export default function WaterPointsPage() {
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-navy">Water Infrastructure</h1>
-        </div>
+        <h1 className="text-2xl font-bold text-navy">Water Infrastructure</h1>
         {(user.role === 'WATER_OPERATOR' || user.role === 'COUNTY_COORDINATOR') && (
           <button onClick={() => setIsModalOpen(true)} className="bg-teal text-white px-4 py-2 rounded-lg shadow hover:bg-teal-600 transition">+ Register</button>
         )}
       </div>
 
+      <div className="mb-6">
+        <input 
+          type="text" 
+          placeholder="Search by name or community..." 
+          value={search} 
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full md:w-1/3 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-teal outline-none"
+        />
+      </div>
+
       {loading ? <p>Loading...</p> : (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
           <table className="w-full text-left">
             <thead className="bg-gray-50 border-b">
               <tr>
@@ -50,7 +71,7 @@ export default function WaterPointsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {waterPoints.map((wp) => (
+              {filteredPoints.map((wp) => (
                 <tr key={wp.id} className="hover:bg-gray-50 transition">
                   <td className="px-6 py-4 font-medium text-navy">{wp.name}</td>
                   <td className="px-6 py-4 text-sm text-gray-600">{wp.community.name}</td>
@@ -73,6 +94,7 @@ export default function WaterPointsPage() {
               ))}
             </tbody>
           </table>
+          {filteredPoints.length === 0 && <p className="p-6 text-center text-gray-500">No water points found.</p>}
         </div>
       )}
       <RegisterWaterPointModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onSuccess={fetchWaterPoints} />

@@ -32,7 +32,7 @@ export default function UserManagementPage() {
     <div>
       <h1 className="text-2xl font-bold text-navy mb-6">User Management</h1>
       {loading ? <p>Loading...</p> : (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
           <table className="w-full text-left">
             <thead className="bg-gray-50 border-b">
               <tr>
