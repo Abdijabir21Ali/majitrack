@@ -17,14 +17,15 @@ export default function WaterPointsPage() {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => {
-    fetchWaterPoints();
-  }, []);
+  useEffect(() => { fetchWaterPoints(); }, []);
 
-  const getStatusColor = (status) => {
-    if (status === 'OPERATIONAL') return 'bg-green-100 text-green-800';
-    if (status === 'UNDER_MAINTENANCE') return 'bg-amber-100 text-amber-800';
-    return 'bg-red-100 text-red-800';
+  const handleStatusChange = async (id, newStatus) => {
+    try {
+      await api.patch(`/water-points/${id}/status`, { status: newStatus });
+      fetchWaterPoints();
+    } catch (err) {
+      alert('Failed to update status');
+    }
   };
 
   return (
@@ -32,27 +33,18 @@ export default function WaterPointsPage() {
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-2xl font-bold text-navy">Water Infrastructure</h1>
-          <p className="text-gray-500">Monitor and manage community water points.</p>
         </div>
         {(user.role === 'WATER_OPERATOR' || user.role === 'COUNTY_COORDINATOR') && (
-          <button 
-            onClick={() => setIsModalOpen(true)}
-            className="bg-teal text-white px-4 py-2 rounded-lg shadow hover:bg-teal-600 transition"
-          >
-            + Register Water Point
-          </button>
+          <button onClick={() => setIsModalOpen(true)} className="bg-teal text-white px-4 py-2 rounded-lg shadow hover:bg-teal-600 transition">+ Register</button>
         )}
       </div>
 
-      {loading ? (
-        <p className="text-gray-500">Loading infrastructure data...</p>
-      ) : (
+      {loading ? <p>Loading...</p> : (
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
           <table className="w-full text-left">
             <thead className="bg-gray-50 border-b">
               <tr>
                 <th className="px-6 py-4 font-semibold text-gray-600">Name</th>
-                <th className="px-6 py-4 font-semibold text-gray-600">Type</th>
                 <th className="px-6 py-4 font-semibold text-gray-600">Community</th>
                 <th className="px-6 py-4 font-semibold text-gray-600">Status</th>
               </tr>
@@ -61,26 +53,29 @@ export default function WaterPointsPage() {
               {waterPoints.map((wp) => (
                 <tr key={wp.id} className="hover:bg-gray-50 transition">
                   <td className="px-6 py-4 font-medium text-navy">{wp.name}</td>
-                  <td className="px-6 py-4 text-sm text-gray-600 capitalize">{wp.type.replace('_', ' ').toLowerCase()}</td>
                   <td className="px-6 py-4 text-sm text-gray-600">{wp.community.name}</td>
                   <td className="px-6 py-4">
-                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${getStatusColor(wp.status)}`}>
-                      {wp.status.replace('_', ' ')}
-                    </span>
+                    {(user.role === 'WATER_OPERATOR' || user.role === 'COUNTY_COORDINATOR') ? (
+                      <select 
+                        value={wp.status} 
+                        onChange={(e) => handleStatusChange(wp.id, e.target.value)}
+                        className="border rounded px-2 py-1 text-sm bg-white"
+                      >
+                        <option value="OPERATIONAL">Operational</option>
+                        <option value="UNDER_MAINTENANCE">Under Maintenance</option>
+                        <option value="NON_OPERATIONAL">Non Operational</option>
+                      </select>
+                    ) : (
+                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-gray-100">{wp.status}</span>
+                    )}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {waterPoints.length === 0 && <p className="p-6 text-center text-gray-500">No water points registered yet.</p>}
         </div>
       )}
-
-      <RegisterWaterPointModal 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
-        onSuccess={fetchWaterPoints} 
-      />
+      <RegisterWaterPointModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onSuccess={fetchWaterPoints} />
     </div>
   );
 }

@@ -8,9 +8,10 @@ import { WaterPointsModule } from './water-points/water-points.module';
 import { BreakdownReportsModule } from './breakdown-reports/breakdown-reports.module';
 import { MaintenanceModule } from './maintenance/maintenance.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, CommunitiesModule, WaterPointsModule, BreakdownReportsModule, MaintenanceModule, DashboardModule],
+  imports: [PrismaModule, AuthModule, CommunitiesModule, WaterPointsModule, BreakdownReportsModule, MaintenanceModule, DashboardModule, UsersModule],
   controllers: [AppController],
   providers: [AppService],
 })

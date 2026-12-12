@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateWaterPointDto } from './dto/create-water-point.dto';
+import { WaterPointStatus } from '@prisma/client';
 
 @Injectable()
 export class WaterPointsService {
@@ -14,13 +15,21 @@ export class WaterPointsService {
   }
 
   async findAll(user: any) {
-    // If Operator, only show their community. If Coordinator, show all.
     const where = user.role === 'WATER_OPERATOR' ? { communityId: user.communityId } : {};
-    
     return this.prisma.waterPoint.findMany({
       where,
       include: { community: true, manager: { select: { fullName: true } } },
       orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async updateStatus(id: string, status: WaterPointStatus) {
+    const wp = await this.prisma.waterPoint.findUnique({ where: { id } });
+    if (!wp) throw new NotFoundException('Water point not found');
+    
+    return this.prisma.waterPoint.update({
+      where: { id },
+      data: { status },
     });
   }
 }

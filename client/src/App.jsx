@@ -8,6 +8,7 @@ import ReportsPage from './pages/ReportsPage';
 import ReportDetailPage from './pages/ReportDetailPage';
 import TechnicianJobsPage from './pages/TechnicianJobsPage';
 import CommunitiesPage from './pages/CommunitiesPage';
+import UserManagementPage from './pages/UserManagementPage';
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
         <Route path="reports/:id" element={<ReportDetailPage />} />
         <Route path="my-jobs" element={<TechnicianJobsPage />} />
         <Route path="communities" element={<CommunitiesPage />} />
+        <Route path="users" element={<UserManagementPage />} />
       </Route>
     </Routes>
   );

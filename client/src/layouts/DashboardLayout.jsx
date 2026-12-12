@@ -13,12 +13,11 @@ export default function DashboardLayout() {
     { name: 'Reports', path: '/reports' },
   ];
 
-  if (user.role === 'TECHNICIAN') {
-    navLinks.push({ name: 'My Jobs', path: '/my-jobs' });
-  }
+  if (user.role === 'TECHNICIAN') navLinks.push({ name: 'My Jobs', path: '/my-jobs' });
 
   if (user.role === 'COUNTY_COORDINATOR') {
     navLinks.push({ name: 'Communities', path: '/communities' });
+    navLinks.push({ name: 'Manage Users', path: '/users' });
   }
 
   return (
@@ -31,11 +30,7 @@ export default function DashboardLayout() {
         
         <div className="flex-1 py-6 px-4 space-y-2">
           {navLinks.map((link) => (
-            <Link 
-              key={link.path} 
-              to={link.path}
-              className={`block px-4 py-3 rounded-lg transition ${location.pathname === link.path ? 'bg-teal text-white' : 'text-gray-300 hover:bg-white/10'}`}
-            >
+            <Link key={link.path} to={link.path} className={`block px-4 py-3 rounded-lg transition ${location.pathname === link.path ? 'bg-teal text-white' : 'text-gray-300 hover:bg-white/10'}`}>
               {link.name}
             </Link>
           ))}
@@ -55,9 +50,7 @@ export default function DashboardLayout() {
 
       <main className="flex-1 flex flex-col overflow-hidden">
         <header className="h-20 bg-white border-b flex items-center justify-between px-8 z-10">
-          <h2 className="text-2xl font-semibold text-gray-800">
-            {navLinks.find(l => l.path === location.pathname)?.name || 'Dashboard'}
-          </h2>
+          <h2 className="text-2xl font-semibold text-gray-800">{navLinks.find(l => l.path === location.pathname)?.name || 'Dashboard'}</h2>
         </header>
         <div className="flex-1 overflow-auto p-8"><Outlet /></div>
       </main>
